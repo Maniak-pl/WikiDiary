@@ -190,6 +190,11 @@ Autoryzacja wymaga urządzenia z usługami Google Play.
   wzmianka jest zamieniana bezpośrednio w treści na pogrubiony link DokuWiki
   do przestrzeni `Community`, np.
   `**🙍🏻‍♀️ [[:Community:Dorota Płachno]]**`.
+- **Odwiedzone miejsca** - wklej link do miejsca z Google Maps i kliknij tag.
+  Aplikacja odczyta nazwę z linku, a adres ustali ze współrzędnych miejsca.
+  Zapisze np. `🌍 Odwiedzone miejsce [[https://maps.app.goo.gl/...|Oxygen Residence]] (adres: Oxygen Residence, Wronia 45, 00-870 Warszawa)`.
+  Oryginalny link zostaje w notatce; gdy nie uda się pobrać nazwy lub adresu,
+  aplikacja pokaże błąd zamiast zapisać niepełny wpis.
 - **Notatki Filmweb** - komenda `/film <tytuł>` otwiera natywne wyszukiwanie w
   dolnym panelu aplikacji i od razu wyszukuje podany tytuł. Wyniki są pokazywane jako przewijana lista
   maksymalnie 10 filmów i seriali z okładką, tytułem oraz rokiem. Po wybraniu
@@ -319,12 +324,12 @@ W repozytorium znajduje się aktualny build debug:
 
 | Parametr | Wartość |
 | --- | --- |
-| Wersja aplikacji | `1.1` |
-| `versionCode` | `2` |
+| Wersja aplikacji | `1.5.1` |
+| `versionCode` | `9` |
 | Typ builda | `debug` |
 | Pakiet | `pl.maniak.wikidiary` |
-| Źródło APK | `develop` + natywna lista wyników Filmweb |
-| SHA-256 APK | `6186cb5b02437129c6888ec6e61d84b904249c251f8a553a13138cb11f91f026` |
+| Źródło APK | `develop` + odwiedzone miejsca z Google Maps |
+| SHA-256 APK | `d1db8ff22c7b32abacfd7763d1e35883bdc4acecd13f3d78a37f9d97621c2946` |
 
 ### APK z GitHub Actions
 

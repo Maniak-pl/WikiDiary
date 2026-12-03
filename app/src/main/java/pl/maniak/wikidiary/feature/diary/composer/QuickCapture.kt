@@ -1,6 +1,7 @@
 package pl.maniak.wikidiary.feature.diary.composer
 
 import pl.maniak.wikidiary.feature.diary.domain.Tag
+import pl.maniak.wikidiary.feature.diary.domain.GoogleMapsPlaceUrl
 import pl.maniak.wikidiary.feature.diary.ui.DiaryNavigation
 
 /** What the composer should do with the typed text. */
@@ -8,6 +9,7 @@ sealed interface Capture {
     data class SaveNote(val tag: Tag, val content: String, val needsCompletion: Boolean = false) : Capture
     data class AddTodo(val title: String) : Capture
     data class AddTag(val name: String) : Capture
+    data class VisitPlace(val tag: Tag, val url: String) : Capture
     data class Navigate(val destination: DiaryNavigation) : Capture
     data class Rejected(val error: CaptureError) : Capture
 }
@@ -89,6 +91,7 @@ object QuickCapture {
     /** Saves [text] under the clicked [tag], honouring the completion command word like [parse] does. */
     fun parseForTag(text: String, tag: Tag): Capture {
         val trimmed = text.trim()
+        if (GoogleMapsPlaceUrl.isPlaceLink(trimmed)) return Capture.VisitPlace(tag, trimmed)
         if (trimmed.startsWith('/')) {
             val (keyword, argument) = splitCommand(trimmed.drop(1))
             if (ComposerCommand.EXPENSE.matches(keyword)) {

@@ -161,6 +161,24 @@ class QuickCaptureTest {
     }
 
     @Test
+    fun googleMapsPlaceLinkIsCapturedForTheClickedTag() {
+        val shortLink = "https://maps.app.goo.gl/kMRiWGT5dBo5VTws9"
+        assertEquals(Capture.VisitPlace(work, shortLink), QuickCapture.parseForTag(shortLink, work))
+
+        val placeLink =
+            "https://www.google.com/maps/place/Oxygen+Residence/@52.2,20.9/data=!3d52.2345305!4d20.9842731"
+        assertEquals(Capture.VisitPlace(book, placeLink), QuickCapture.parseForTag(placeLink, book))
+    }
+
+    @Test
+    fun nonGoogleOrInsecureMapUrlsAreNotCapturedAsPlaces() {
+        val malicious = "https://maps.app.goo.gl.evil.example/place"
+        val insecure = "http://maps.app.goo.gl/2wrtkaZrBkUwkMX29"
+        assertEquals(Capture.SaveNote(work, malicious), QuickCapture.parseForTag(malicious, work))
+        assertEquals(Capture.SaveNote(work, insecure), QuickCapture.parseForTag(insecure, work))
+    }
+
+    @Test
     fun fixmeWordAnywhereInNoteIsRemovedAndMarksNote() {
         val expected = Capture.SaveNote(work, "Wizyta u lekarza", needsCompletion = true)
         assertEquals(expected, parse("Wizyta u lekarza /fixme #Work"))

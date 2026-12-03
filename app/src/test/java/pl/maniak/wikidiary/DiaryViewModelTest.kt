@@ -19,6 +19,8 @@ import pl.maniak.wikidiary.core.database.WikiNoteDatabase
 import pl.maniak.wikidiary.feature.backup.BackupFile
 import pl.maniak.wikidiary.feature.backup.ConfigurationStore
 import pl.maniak.wikidiary.feature.diary.domain.Tag
+import pl.maniak.wikidiary.feature.diary.domain.VisitedPlace
+import pl.maniak.wikidiary.feature.diary.domain.VisitedPlaceResolver
 import pl.maniak.wikidiary.feature.diary.composer.Capture
 import pl.maniak.wikidiary.feature.diary.composer.QuickCapture
 import pl.maniak.wikidiary.feature.diary.domain.NotesExportContributor
@@ -45,6 +47,9 @@ class DiaryViewModelTest {
     private val database = inMemoryDatabase()
     private val repositories = TestRepositories(database)
     private val diaryDay = Date(1_728_480_000_000)
+    private val visitedPlaceResolver = VisitedPlaceResolver {
+        VisitedPlace("Oxygen Residence", "Oxygen Residence, Wronia 45, 00-870 Warszawa")
+    }
     private val viewModel by lazy {
         DiaryViewModel(
             repositories.notes,
@@ -52,7 +57,8 @@ class DiaryViewModelTest {
             repositories.people,
             InMemoryConfig(),
             SelectedDateStore(diaryDay),
-            AddTodo(repositories.todos, repositories.notes, InMemoryConfig())
+            AddTodo(repositories.todos, repositories.notes, InMemoryConfig()),
+            visitedPlaceResolver
         )
     }
 
@@ -82,7 +88,8 @@ class DiaryViewModelTest {
                 restoredRepositories.people,
                 InMemoryConfig(),
                 SelectedDateStore(diaryDay),
-                AddTodo(restoredRepositories.todos, restoredRepositories.notes, InMemoryConfig())
+                AddTodo(restoredRepositories.todos, restoredRepositories.notes, InMemoryConfig()),
+                visitedPlaceResolver
             )
             val restoredTags = withTimeout(5_000) {
                 restoredViewModel.uiState.first { state ->
@@ -90,11 +97,32 @@ class DiaryViewModelTest {
                 }
             }.tags.filter { it.color == selectedColor }.sortedBy { it.id }
             assertEquals(savedTags, restoredTags)
-            assertEquals(listOf("Work", ""), restoredTags.map { it.category })
+            assertEquals(
+                mapOf("Colored backup tag" to "Work", "Colored tag without category" to ""),
+                restoredTags.associate { it.name to it.category },
+            )
             assertTrue(restoredTags.all { it.color.toArgb() == selectedColor.toArgb() })
         } finally {
             reinstalled.close()
         }
+    }
+
+    @Test
+    fun mapsLinkCreatesVisitedPlaceNoteUnderSelectedTag() = runBlocking {
+        repositories.tags.saveTag(Tag(1, "Travels", "Trips"))
+        val url = "https://maps.app.goo.gl/2wrtkaZrBkUwkMX29"
+        val notes = repositories.notes.observeNotes().nextValueAfter {
+            viewModel.onIntent(DiaryIntent.VisitPlace(Tag(1, "Travels", "Trips"), url))
+        }
+
+        assertEquals("Travels", notes.single().tag)
+        assertEquals("Trips", notes.single().category)
+        assertEquals(diaryDay, notes.single().date)
+        assertEquals(
+            "🌍 Odwiedzone miejsce [[$url|Oxygen Residence]] " +
+                "(adres: Oxygen Residence, Wronia 45, 00-870 Warszawa)",
+            notes.single().content
+        )
     }
 
     @Test

@@ -38,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -63,7 +64,10 @@ fun DiaryRoute(
         people = state.people,
         selectedDate = state.selectedDate,
         onIntent = viewModel::onIntent,
-        onNavigate = onNavigate
+        onNavigate = onNavigate,
+        isResolvingPlace = state.isResolvingPlace,
+        placeError = state.placeError,
+        savedPlaceCount = state.savedPlaceCount,
     )
 }
 
@@ -74,6 +78,9 @@ fun AddScreen(
     selectedDate: Date,
     onIntent: (DiaryIntent) -> Unit,
     onNavigate: (DiaryNavigation) -> Unit,
+    isResolvingPlace: Boolean = false,
+    placeError: String? = null,
+    savedPlaceCount: Int = 0,
 ) {
     var text by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
     var error by rememberSaveable { mutableStateOf<CaptureError?>(null) }
@@ -89,9 +96,19 @@ fun AddScreen(
         error = null
     }
 
+    var lastSavedPlaceCount by remember { mutableIntStateOf(savedPlaceCount) }
+    LaunchedEffect(savedPlaceCount) {
+        if (savedPlaceCount > lastSavedPlaceCount) clear()
+        lastSavedPlaceCount = savedPlaceCount
+    }
+
     fun submit(capture: Capture) {
         when (capture) {
             is Capture.SaveNote -> onIntent(DiaryIntent.AddNote(capture.tag, capture.content, capture.needsCompletion))
+            is Capture.VisitPlace -> {
+                error = null
+                onIntent(DiaryIntent.VisitPlace(capture.tag, capture.url))
+            }
             is Capture.AddTodo -> onIntent(DiaryIntent.AddTodo(capture.title))
             is Capture.AddTag -> onIntent(DiaryIntent.AddTag(name = capture.name))
             is Capture.Navigate -> onNavigate(capture.destination)
@@ -100,7 +117,7 @@ fun AddScreen(
                 return
             }
         }
-        clear()
+        if (capture !is Capture.VisitPlace) clear()
     }
 
     fun runCommand(command: ComposerCommand) {
@@ -136,8 +153,9 @@ fun AddScreen(
             selectedDate = selectedDate,
             scrollState = vertScrollState,
             onTagClick = { tag ->
-                if (text.text.isNotBlank()) {
-                    submit(QuickCapture.parseForTag(text.text, tag))
+                if (!isResolvingPlace && text.text.isNotBlank()) {
+                    val capture = QuickCapture.parseForTag(text.text, tag)
+                    submit(capture)
                 }
             },
             onEditTagClick = { tag ->
@@ -156,21 +174,30 @@ fun AddScreen(
             modifier = Modifier.fillMaxWidth(),
             value = text,
             onValueChange = {
-                if (it.text != text.text) error = null
+                if (it.text != text.text) {
+                    error = null
+                    if (placeError != null) onIntent(DiaryIntent.ClearPlaceError)
+                }
                 text = it
             },
+            enabled = !isResolvingPlace,
             placeholder = { Text(text = "Notatka… #tag @osoba /komenda") },
             leadingIcon = { CommandMenu(onCommand = ::runCommand) },
             trailingIcon = {
                 IconButton(
                     onClick = { submit(QuickCapture.parse(text.text, tags)) },
-                    enabled = text.text.isNotBlank()
+                    enabled = text.text.isNotBlank() && !isResolvingPlace
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Wyślij")
                 }
             },
-            isError = error != null,
-            supportingText = error?.let { { Text(it.message) } },
+            isError = error != null || placeError != null,
+            supportingText = when {
+                error != null -> { { Text(error!!.message) } }
+                placeError != null -> { { Text(placeError) } }
+                isResolvingPlace -> { { Text("Odczytuję miejsce z Google Maps…") } }
+                else -> null
+            },
         )
     }
 }

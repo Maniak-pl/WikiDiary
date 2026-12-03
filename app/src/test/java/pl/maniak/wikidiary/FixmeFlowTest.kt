@@ -16,6 +16,7 @@ import pl.maniak.wikidiary.feature.diary.composer.Capture
 import pl.maniak.wikidiary.feature.diary.composer.QuickCapture
 import pl.maniak.wikidiary.feature.diary.domain.NotesExportContributor
 import pl.maniak.wikidiary.feature.diary.domain.Tag
+import pl.maniak.wikidiary.feature.diary.domain.VisitedPlaceResolver
 import pl.maniak.wikidiary.feature.diary.domain.WikiNote
 import pl.maniak.wikidiary.feature.diary.ui.DiaryIntent
 import pl.maniak.wikidiary.feature.diary.ui.DiaryViewModel
@@ -44,7 +45,8 @@ class FixmeFlowTest {
             repositories.people,
             InMemoryConfig(),
             SelectedDateStore(Date(1_728_480_000_000)),
-            AddTodo(repositories.todos, repositories.notes, InMemoryConfig())
+            AddTodo(repositories.todos, repositories.notes, InMemoryConfig()),
+            VisitedPlaceResolver { error("Place resolution is not used in FIXME tests") }
         )
     }
 
