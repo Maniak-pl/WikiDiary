@@ -22,6 +22,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -43,6 +47,7 @@ import pl.maniak.wikidiary.feature.diary.ui.CreateProjectRoute
 import pl.maniak.wikidiary.feature.diary.ui.DiaryNavigation
 import pl.maniak.wikidiary.feature.filmweb.ui.FilmwebRoute
 import pl.maniak.wikidiary.feature.books.ui.BooksRoute
+import pl.maniak.wikidiary.feature.brickset.BricksetRoute
 import pl.maniak.wikidiary.feature.documents.DocumentRoute
 import pl.maniak.wikidiary.feature.expenses.ui.ExpenseRoute
 import pl.maniak.wikidiary.feature.people.ui.PersonManagerRoute
@@ -57,12 +62,21 @@ import pl.maniak.wikidiary.ui.navigation.topLevelDestination
 @Composable
 fun WikiApp(selectedDate: SelectedDateStore = koinInject()) {
     val navController = rememberNavController()
+    val lifecycleOwner = LocalLifecycleOwner.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val current = destination.topLevelDestination()
     val onSettings = destination?.hasRoute(AppRoute.Settings::class) == true
     var sheet by rememberSaveable(stateSaver = AppSheet.Saver) { mutableStateOf<AppSheet>(AppSheet.None) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner, selectedDate) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) selectedDate.select(Date())
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Scaffold(
         topBar = {
@@ -112,6 +126,7 @@ fun WikiApp(selectedDate: SelectedDateStore = koinInject()) {
                     DiaryNavigation.Categories -> sheet = AppSheet.Categories
                     is DiaryNavigation.Filmweb -> sheet = AppSheet.Filmweb(destination.query)
                     is DiaryNavigation.Books -> sheet = AppSheet.Books(destination.query)
+                    is DiaryNavigation.Brickset -> sheet = AppSheet.Brickset(destination.query)
                     is DiaryNavigation.Expense -> sheet = AppSheet.Expense(destination.input, destination.tagId)
                     DiaryNavigation.Pictograms -> sheet = AppSheet.Pictograms
                     DiaryNavigation.People -> sheet = AppSheet.People
@@ -160,6 +175,9 @@ private fun AppSheetHost(sheet: AppSheet, onDismiss: () -> Unit, onPickDate: () 
             AppSheet.Categories -> CreateCategoryRoute()
             is AppSheet.Filmweb -> FilmwebRoute(initialQuery = sheet.query, onPickDate = onPickDate, onClose = close)
             is AppSheet.Books -> BooksRoute(
+                initialQuery = sheet.query, onPickDate = onPickDate, onClose = close
+            )
+            is AppSheet.Brickset -> BricksetRoute(
                 initialQuery = sheet.query, onPickDate = onPickDate, onClose = close
             )
             is AppSheet.Expense -> ExpenseRoute(

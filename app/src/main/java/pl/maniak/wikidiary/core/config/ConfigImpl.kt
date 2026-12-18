@@ -11,15 +11,19 @@ class ConfigImpl(private val sharedPreferences: SharedPreferences) : Config {
     private val lastUpdatedKey = "last_updated"
     private val wikiPageUrlKey = "wiki_page_url"
     private val darkThemeKey = "dark_theme"
+    private val bricksetApiKeyKey = "brickset_api_key"
 
     private val wikiPageUrlState =
         MutableStateFlow(sharedPreferences.getString(wikiPageUrlKey, "").orEmpty())
     private val darkThemeState = MutableStateFlow(
         if (sharedPreferences.contains(darkThemeKey)) sharedPreferences.getBoolean(darkThemeKey, false) else null
     )
+    private val bricksetApiKeyState =
+        MutableStateFlow(sharedPreferences.getString(bricksetApiKeyKey, "").orEmpty())
 
     override val wikiPageUrl: StateFlow<String> = wikiPageUrlState.asStateFlow()
     override val darkTheme: StateFlow<Boolean?> = darkThemeState.asStateFlow()
+    override val bricksetApiKey: StateFlow<String> = bricksetApiKeyState.asStateFlow()
 
     override fun isFirstLaunchToday(): Boolean {
         val currentDay = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
@@ -49,5 +53,11 @@ class ConfigImpl(private val sharedPreferences: SharedPreferences) : Config {
     override fun setDarkTheme(enabled: Boolean) {
         sharedPreferences.edit().putBoolean(darkThemeKey, enabled).apply()
         darkThemeState.value = enabled
+    }
+
+    override fun setBricksetApiKey(key: String) {
+        val normalized = key.trim()
+        sharedPreferences.edit().putString(bricksetApiKeyKey, normalized).apply()
+        bricksetApiKeyState.value = normalized
     }
 }

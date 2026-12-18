@@ -99,17 +99,6 @@ fun PreparingNoteScreen(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (wikiPageUrl.isNotBlank()) {
-                    TextButton(
-                        onClick = {
-                            wikiUrlInput = wikiPageUrl
-                            wikiUrlError = null
-                            showWikiUrlDialog = true
-                        }
-                    ) {
-                        Text("Zmień adres")
-                    }
-                }
                 FloatingActionButton(
                     onClick = {
                         if (wikiPageUrl.isBlank()) {

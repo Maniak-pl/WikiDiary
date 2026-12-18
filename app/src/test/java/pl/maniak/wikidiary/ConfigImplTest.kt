@@ -41,4 +41,12 @@ class ConfigImplTest {
         assertEquals("https://wiki.example.com/doku.php?id=diary", config.wikiPageUrl.value)
         assertEquals("https://wiki.example.com/doku.php?id=diary", ConfigImpl(preferences).wikiPageUrl.value)
     }
+
+    @Test
+    fun bricksetApiKeyIsStoredLocally() {
+        val config = ConfigImpl(preferences)
+        config.setBricksetApiKey(" test-key ")
+        assertEquals("test-key", config.bricksetApiKey.value)
+        assertEquals("test-key", ConfigImpl(preferences).bricksetApiKey.value)
+    }
 }

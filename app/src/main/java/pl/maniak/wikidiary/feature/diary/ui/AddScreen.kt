@@ -181,6 +181,7 @@ fun AddScreen(
                 text = it
             },
             enabled = !isResolvingPlace,
+            maxLines = 5,
             placeholder = { Text(text = "Notatka… #tag @osoba /komenda") },
             leadingIcon = { CommandMenu(onCommand = ::runCommand) },
             trailingIcon = {

@@ -40,6 +40,7 @@ enum class ComposerCommand(
     FIXME("fixme", "\uD83D\uDEA7", "Do uzupełnienia", takesArgument = true),
     FILM("film", "\uD83C\uDFAC", "Dodaj film", takesArgument = true),
     BOOK("ksiazka", "\uD83D\uDCDA", "Dodaj książkę", takesArgument = true, listOf("książka")),
+    LEGO("lego", "\uD83E\uDDF1", "Dodaj LEGO", takesArgument = true),
     PICTOGRAM("piktogram", "\uD83D\uDDBC\uFE0F", "Piktogram", takesArgument = false, listOf("pictogram")),
     PEOPLE("osoby", "\uD83D\uDC65", "Osoby", takesArgument = false, listOf("osoba")),
     TAG("tag", "\uD83C\uDFF7\uFE0F", "Dodaj tag", takesArgument = true),
@@ -60,7 +61,7 @@ enum class ComposerCommand(
             DATE -> DiaryNavigation.PickDate
             EXPENSE -> DiaryNavigation.Expense()
             DOCUMENT -> DiaryNavigation.Document
-            TODO, THOUGHT, GRATITUDE, FIXME, FILM, BOOK, TAG -> null
+            TODO, THOUGHT, GRATITUDE, FIXME, FILM, BOOK, LEGO, TAG -> null
         }
 }
 
@@ -145,6 +146,7 @@ object QuickCapture {
         return when (command) {
             ComposerCommand.FILM -> Capture.Navigate(DiaryNavigation.Filmweb(argument))
             ComposerCommand.BOOK -> Capture.Navigate(DiaryNavigation.Books(argument))
+            ComposerCommand.LEGO -> Capture.Navigate(DiaryNavigation.Brickset(argument))
             ComposerCommand.TODO -> requireArgument(argument, Capture::AddTodo)
             ComposerCommand.FIXME -> requireArgument(argument) { markForCompletion(parseNoteWithMarker(it, tags)) }
             else -> requireArgument(argument, Capture::AddTag)

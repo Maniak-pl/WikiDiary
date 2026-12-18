@@ -227,5 +227,6 @@ class DiaryViewModelTest {
         assertEquals(listOf("Umyć garki"), repositories.todos.getTodos().map { it.title })
         assertEquals("ToDo", note.tag)
         assertEquals("Dodano zadanie: Umyć garki", note.content)
+        assertEquals(diaryDay, note.date)
     }
 }

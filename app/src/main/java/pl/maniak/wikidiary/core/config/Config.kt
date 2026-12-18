@@ -11,6 +11,9 @@ interface Config {
     val wikiPageUrl: StateFlow<String>
     fun setWikiPageUrl(url: String)
 
+    val bricksetApiKey: StateFlow<String>
+    fun setBricksetApiKey(key: String)
+
     /** Theme chosen in settings; `null` follows the system setting. */
     val darkTheme: StateFlow<Boolean?>
     fun setDarkTheme(enabled: Boolean)

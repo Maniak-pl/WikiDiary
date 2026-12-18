@@ -5,6 +5,10 @@ import pl.maniak.wikidiary.core.di.coreModule
 import pl.maniak.wikidiary.feature.diary.diaryModule
 import pl.maniak.wikidiary.feature.export.exportModule
 import pl.maniak.wikidiary.feature.books.booksModule
+import pl.maniak.wikidiary.feature.brickset.BricksetApi
+import pl.maniak.wikidiary.feature.brickset.BricksetSearch
+import pl.maniak.wikidiary.feature.brickset.BricksetViewModel
+import org.koin.androidx.viewmodel.dsl.viewModel
 import pl.maniak.wikidiary.feature.documents.documentsModule
 import pl.maniak.wikidiary.feature.backup.backupModule
 import pl.maniak.wikidiary.feature.expenses.expensesModule
@@ -34,4 +38,6 @@ val appModule = module {
     )
 
     factory { WikiWidgetProvider() }
+    single<BricksetSearch> { BricksetApi() }
+    viewModel { BricksetViewModel(get(), get(), get(), get(), get()) }
 }

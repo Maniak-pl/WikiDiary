@@ -14,5 +14,5 @@ val todoModule = module {
     factory { TodoMapper() }
     single<TodoRepository> { TodoRepositoryImpl(get(), get()) }
     factory { AddTodo(get(), get(), get()) }
-    viewModel { TodoViewModel(get(), get(), get(), get()) }
+    viewModel { TodoViewModel(get(), get(), get(), get(), get()) }
 }

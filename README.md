@@ -4,9 +4,9 @@ WikiDiary to lokalna aplikacja na Androida do szybkiego zapisywania codziennych
 notatek, porządkowania ich za pomocą tagów i projektów oraz przygotowywania
 wpisów w formacie Wiki.
 
-Aplikacja nie wymaga konta ani własnego backendu. Notatki, tagi, kategorie i
+Aplikacja nie wymaga własnego backendu. Notatki, tagi, kategorie i
 rutyny są przechowywane lokalnie na urządzeniu. Połączenie z internetem jest
-potrzebne opcjonalnie, podczas wyszukiwania w Filmwebie, Lubimyczytać.pl lub
+potrzebne opcjonalnie, podczas wyszukiwania w Filmwebie, Lubimyczytać.pl, Brickset lub
 przesyłania dokumentów na Google Drive.
 
 ## Kopia stałych danych na Google
@@ -135,6 +135,7 @@ Autoryzacja wymaga urządzenia z usługami Google Play.
   | `/fixme <treść> #Tag` | zapisuje notatkę oznaczoną do uzupełnienia (FIXME) |
   | `/film <tytuł>` | otwiera Filmweb i od razu wyszukuje tytuł |
   | `/ksiazka <tytuł lub autor>` | wyszukuje książki w Lubimyczytać.pl; można też użyć `/książka` |
+  | `/lego <numer>` | wyszukuje zestaw LEGO w Brickset |
   | `/piktogram` | otwiera panel pictogramów |
   | `/osoby` | otwiera katalog osób |
   | `/tag <nazwa>` | tworzy nowy tag |
@@ -195,6 +196,12 @@ Autoryzacja wymaga urządzenia z usługami Google Play.
   Zapisze np. `🌍 Odwiedzone miejsce [[https://maps.app.goo.gl/...|Oxygen Residence]] (adres: Oxygen Residence, Wronia 45, 00-870 Warszawa)`.
   Oryginalny link zostaje w notatce; gdy nie uda się pobrać nazwy lub adresu,
   aplikacja pokaże błąd zamiast zapisać niepełny wpis.
+- **Zestawy LEGO** - utwórz klucz API na koncie [Brickset](https://brickset.com/tools/webservices/requestkey)
+  i zapisz go w ustawieniach aplikacji. Klucz jest przechowywany lokalnie i nie jest
+  częścią kopii konfiguracji Google. `/lego 60494` wyszukuje zestaw po numerze,
+  a `/lego` otwiera pusty panel. Wybierz zestaw ze zdjęciem, tag i datę.
+  Notatka zawiera link do Brickset, a eksport zawiera link do zdjęcia. Klucz,
+  numer zestawu i zapytanie są wysyłane do Brickset; aplikacja nie modyfikuje kolekcji na stronie.
 - **Notatki Filmweb** - komenda `/film <tytuł>` otwiera natywne wyszukiwanie w
   dolnym panelu aplikacji i od razu wyszukuje podany tytuł. Wyniki są pokazywane jako przewijana lista
   maksymalnie 10 filmów i seriali z okładką, tytułem oraz rokiem. Po wybraniu
@@ -324,12 +331,12 @@ W repozytorium znajduje się aktualny build debug:
 
 | Parametr | Wartość |
 | --- | --- |
-| Wersja aplikacji | `1.5.1` |
-| `versionCode` | `9` |
+| Wersja aplikacji | `1.6.0` |
+| `versionCode` | `11` |
 | Typ builda | `debug` |
 | Pakiet | `pl.maniak.wikidiary` |
-| Źródło APK | `develop` + odwiedzone miejsca z Google Maps |
-| SHA-256 APK | `d1db8ff22c7b32abacfd7763d1e35883bdc4acecd13f3d78a37f9d97621c2946` |
+| Źródło APK | `develop` + zestawy LEGO z Brickset |
+| SHA-256 APK | `d95dfcba90054915649151be497f375b921b061924f7ac9a893e9c01980bfd86` |
 
 ### APK z GitHub Actions
 

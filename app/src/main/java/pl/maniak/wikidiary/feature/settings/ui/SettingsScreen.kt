@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import org.koin.androidx.compose.koinViewModel
@@ -59,7 +61,30 @@ fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, b
             onSave = { onIntent(SettingsIntent.SaveWikiPageUrl(it)) }
         )
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        SectionHeader("Brickset")
+        BricksetApiKeyItem(state.bricksetApiKey) { onIntent(SettingsIntent.SaveBricksetApiKey(it)) }
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         backupContent()
+    }
+}
+
+@Composable
+private fun BricksetApiKeyItem(savedKey: String, onSave: (String) -> Unit) {
+    var key by remember(savedKey) { mutableStateOf(savedKey) }
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        OutlinedTextField(
+            value = key,
+            onValueChange = { key = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Klucz API Brickset") },
+            supportingText = { Text("Klucz uzyskasz na brickset.com/tools/webservices/requestkey. Jest zapisany lokalnie.") },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        )
+        Button(onClick = { onSave(key.trim()) }, enabled = key.trim() != savedKey) {
+            Text("Zapisz")
+        }
     }
 }
 

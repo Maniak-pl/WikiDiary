@@ -21,6 +21,10 @@ class InMemoryConfig(
     }
 
     override val darkTheme = MutableStateFlow<Boolean?>(null)
+    override val bricksetApiKey = MutableStateFlow("")
+    override fun setBricksetApiKey(key: String) {
+        bricksetApiKey.value = key.trim()
+    }
     override fun setDarkTheme(enabled: Boolean) {
         darkTheme.value = enabled
     }

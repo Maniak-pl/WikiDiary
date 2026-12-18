@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.maniak.wikidiary.core.config.Config
+import pl.maniak.wikidiary.core.date.SelectedDateStore
 import pl.maniak.wikidiary.feature.diary.domain.WikiNoteRepository
 import pl.maniak.wikidiary.feature.todo.domain.AddTodo
 import pl.maniak.wikidiary.feature.todo.domain.Todo
@@ -28,6 +29,7 @@ class TodoViewModel(
     private val todoRepository: TodoRepository,
     private val noteRepository: WikiNoteRepository,
     private val config: Config,
+    private val selectedDate: SelectedDateStore,
     private val addTodo: AddTodo = AddTodo(todoRepository, noteRepository, config),
 ) : ViewModel() {
 
@@ -37,7 +39,9 @@ class TodoViewModel(
 
     fun onIntent(intent: TodoIntent) {
         when (intent) {
-            is TodoIntent.Add -> viewModelScope.launch { addTodo(intent.title) }
+            is TodoIntent.Add -> viewModelScope.launch {
+                addTodo(intent.title, selectedDate.date.value)
+            }
             is TodoIntent.Update -> viewModelScope.launch {
                 val title = intent.todo.title.trim()
                 if (title.isNotEmpty()) {

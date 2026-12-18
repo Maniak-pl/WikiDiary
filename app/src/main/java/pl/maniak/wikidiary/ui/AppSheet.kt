@@ -11,6 +11,7 @@ sealed interface AppSheet {
     @Serializable data object Categories : AppSheet
     @Serializable data class Filmweb(val query: String = "") : AppSheet
     @Serializable data class Books(val query: String = "") : AppSheet
+    @Serializable data class Brickset(val query: String = "") : AppSheet
     @Serializable data class Expense(val input: String = "", val tagId: Long? = null) : AppSheet
     @Serializable data object Pictograms : AppSheet
     @Serializable data object People : AppSheet

@@ -10,12 +10,12 @@ class AddTodo(
     private val noteRepository: WikiNoteRepository,
     private val config: Config,
 ) {
-    suspend operator fun invoke(title: String) {
+    suspend operator fun invoke(title: String, date: Date) {
         val normalizedTitle = title.trim()
         if (normalizedTitle.isBlank()) return
         val todo = Todo(title = normalizedTitle)
         todoRepository.saveTodo(todo)
-        noteRepository.saveNote(TodoNoteFactory.createAddedNote(todo, Date()))
+        noteRepository.saveNote(TodoNoteFactory.createAddedNote(todo, date))
         config.setLastUpdated(System.currentTimeMillis())
     }
 }

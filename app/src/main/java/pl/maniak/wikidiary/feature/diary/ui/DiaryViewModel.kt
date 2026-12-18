@@ -84,7 +84,9 @@ class DiaryViewModel(
             is DiaryIntent.VisitPlace -> visitPlace(intent.tag, intent.url)
             DiaryIntent.ClearPlaceError -> placeSaveState.value = placeSaveState.value.copy(error = null)
             is DiaryIntent.AddTag -> addTag(intent.name)
-            is DiaryIntent.AddTodo -> viewModelScope.launch { addTodo(intent.title) }
+            is DiaryIntent.AddTodo -> viewModelScope.launch {
+                addTodo(intent.title, selectedDate.date.value)
+            }
         }
     }
 
