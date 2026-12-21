@@ -41,6 +41,7 @@ enum class ComposerCommand(
     FILM("film", "\uD83C\uDFAC", "Dodaj film", takesArgument = true),
     BOOK("ksiazka", "\uD83D\uDCDA", "Dodaj książkę", takesArgument = true, listOf("książka")),
     LEGO("lego", "\uD83E\uDDF1", "Dodaj LEGO", takesArgument = true),
+    SUMMARY("podsumuj", "\uD83E\uDDE0", "Podsumowanie AI", takesArgument = false),
     PICTOGRAM("piktogram", "\uD83D\uDDBC\uFE0F", "Piktogram", takesArgument = false, listOf("pictogram")),
     PEOPLE("osoby", "\uD83D\uDC65", "Osoby", takesArgument = false, listOf("osoba")),
     TAG("tag", "\uD83C\uDFF7\uFE0F", "Dodaj tag", takesArgument = true),
@@ -61,6 +62,7 @@ enum class ComposerCommand(
             DATE -> DiaryNavigation.PickDate
             EXPENSE -> DiaryNavigation.Expense()
             DOCUMENT -> DiaryNavigation.Document
+            SUMMARY -> DiaryNavigation.Summary
             TODO, THOUGHT, GRATITUDE, FIXME, FILM, BOOK, LEGO, TAG -> null
         }
 }

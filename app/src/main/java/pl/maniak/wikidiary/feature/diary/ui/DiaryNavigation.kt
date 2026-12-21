@@ -15,4 +15,5 @@ sealed interface DiaryNavigation {
     data object People : DiaryNavigation
     data object PickDate : DiaryNavigation
     data object Document : DiaryNavigation
+    data object Summary : DiaryNavigation
 }

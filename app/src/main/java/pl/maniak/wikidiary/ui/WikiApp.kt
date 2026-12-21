@@ -52,6 +52,7 @@ import pl.maniak.wikidiary.feature.documents.DocumentRoute
 import pl.maniak.wikidiary.feature.expenses.ui.ExpenseRoute
 import pl.maniak.wikidiary.feature.people.ui.PersonManagerRoute
 import pl.maniak.wikidiary.feature.pictograms.ui.PictogramManagerRoute
+import pl.maniak.wikidiary.feature.summary.SummaryRoute
 import pl.maniak.wikidiary.ui.navigation.AppRoute
 import pl.maniak.wikidiary.ui.navigation.TopLevelDestination
 import pl.maniak.wikidiary.ui.navigation.WikiNavHost
@@ -132,6 +133,7 @@ fun WikiApp(selectedDate: SelectedDateStore = koinInject()) {
                     DiaryNavigation.People -> sheet = AppSheet.People
                     DiaryNavigation.PickDate -> showDatePicker = true
                     DiaryNavigation.Document -> sheet = AppSheet.Document
+                    DiaryNavigation.Summary -> sheet = AppSheet.Summary
                 }
             },
             modifier = Modifier
@@ -189,6 +191,7 @@ private fun AppSheetHost(sheet: AppSheet, onDismiss: () -> Unit, onPickDate: () 
             AppSheet.Pictograms -> PictogramManagerRoute()
             AppSheet.People -> PersonManagerRoute()
             AppSheet.Document -> DocumentRoute(onPickDate = onPickDate, onClose = close)
+            AppSheet.Summary -> SummaryRoute(onPickDate = onPickDate, onClose = close)
             AppSheet.None -> Unit
         }
     }

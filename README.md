@@ -136,6 +136,7 @@ Autoryzacja wymaga urządzenia z usługami Google Play.
   | `/film <tytuł>` | otwiera Filmweb i od razu wyszukuje tytuł |
   | `/ksiazka <tytuł lub autor>` | wyszukuje książki w Lubimyczytać.pl; można też użyć `/książka` |
   | `/lego <numer>` | wyszukuje zestaw LEGO w Brickset |
+  | `/podsumuj` | otwiera lokalne podsumowanie tekstu |
   | `/piktogram` | otwiera panel pictogramów |
   | `/osoby` | otwiera katalog osób |
   | `/tag <nazwa>` | tworzy nowy tag |
@@ -202,6 +203,11 @@ Autoryzacja wymaga urządzenia z usługami Google Play.
   a `/lego` otwiera pusty panel. Wybierz zestaw ze zdjęciem, tag i datę.
   Notatka zawiera link do Brickset, a eksport zawiera link do zdjęcia. Klucz,
   numer zestawu i zapytanie są wysyłane do Brickset; aplikacja nie modyfikuje kolekcji na stronie.
+- **Podsumowanie offline (eksperymentalne)** - `/podsumuj` otwiera panel, w którym można pobrać model
+  Qwen2.5 1.5B (około 1,6 GB) i wkleić tekst. Pobieranie wymaga internetu;
+  generowanie odbywa się lokalnie i nie wysyła tekstu. Długie teksty są dzielone
+  na fragmenty, a wynik można poprawić, przypisać do tagu i zapisać jako notatkę.
+  Model może zmieniać lub pomijać fakty, dlatego sprawdź wynik przed zapisem.
 - **Notatki Filmweb** - komenda `/film <tytuł>` otwiera natywne wyszukiwanie w
   dolnym panelu aplikacji i od razu wyszukuje podany tytuł. Wyniki są pokazywane jako przewijana lista
   maksymalnie 10 filmów i seriali z okładką, tytułem oraz rokiem. Po wybraniu

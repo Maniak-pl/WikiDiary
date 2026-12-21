@@ -16,6 +16,7 @@ sealed interface AppSheet {
     @Serializable data object Pictograms : AppSheet
     @Serializable data object People : AppSheet
     @Serializable data object Document : AppSheet
+    @Serializable data object Summary : AppSheet
     @Serializable data object None : AppSheet
 
     companion object {
