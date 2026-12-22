@@ -30,7 +30,8 @@ class WikiNoteDatabaseMigrationTest {
             .addMigrations(
                 WikiNoteDatabase.MIGRATION_5_6,
                 WikiNoteDatabase.MIGRATION_6_7,
-                WikiNoteDatabase.MIGRATION_7_8
+                WikiNoteDatabase.MIGRATION_7_8,
+                WikiNoteDatabase.MIGRATION_8_9
             )
             .allowMainThreadQueries()
             .build()
@@ -55,7 +56,7 @@ class WikiNoteDatabaseMigrationTest {
             db.version = 6
         }
         val database = Room.databaseBuilder(context, WikiNoteDatabase::class.java, name)
-            .addMigrations(WikiNoteDatabase.MIGRATION_6_7, WikiNoteDatabase.MIGRATION_7_8)
+            .addMigrations(WikiNoteDatabase.MIGRATION_6_7, WikiNoteDatabase.MIGRATION_7_8, WikiNoteDatabase.MIGRATION_8_9)
             .allowMainThreadQueries().build()
         try {
             val note = database.wikiNoteDao().getAll().single()
@@ -86,7 +87,7 @@ class WikiNoteDatabaseMigrationTest {
             db.version = 7
         }
         val database = Room.databaseBuilder(context, WikiNoteDatabase::class.java, name)
-            .addMigrations(WikiNoteDatabase.MIGRATION_7_8).allowMainThreadQueries().build()
+            .addMigrations(WikiNoteDatabase.MIGRATION_7_8, WikiNoteDatabase.MIGRATION_8_9).allowMainThreadQueries().build()
         try {
             assertEquals("Zakup", database.wikiNoteDao().getAll().single().content)
             assertEquals(true, database.wikiNoteDao().getAll().single().needsCompletion)
@@ -100,6 +101,34 @@ class WikiNoteDatabaseMigrationTest {
                     1, "https://lubimyczytac.pl/ksiazka/123/test", "Test", "Autor", null, null
                 )
             )
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun migration8To9PreservesNotesAndCreatesChat() {
+        Room.databaseBuilder(context, WikiNoteDatabase::class.java, name)
+            .allowMainThreadQueries().build().apply { openHelper.writableDatabase }.close()
+        SQLiteDatabase.openDatabase(context.getDatabasePath(name).path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL("DROP TABLE `ai_chat_message`")
+            db.execSQL(
+                "INSERT INTO wiki_note_table (tag, content, date, isSend, needsCompletion) " +
+                    "VALUES ('Today', 'Notatka', 0, 0, 0)"
+            )
+            db.version = 8
+        }
+        val database = Room.databaseBuilder(context, WikiNoteDatabase::class.java, name)
+            .addMigrations(WikiNoteDatabase.MIGRATION_8_9).allowMainThreadQueries().build()
+        try {
+            assertEquals("Notatka", database.wikiNoteDao().getAll().single().content)
+            database.openHelper.writableDatabase.execSQL(
+                "INSERT INTO ai_chat_message (isUser, text) VALUES (1, 'Wiadomość')"
+            )
+            database.openHelper.readableDatabase.query("SELECT text FROM ai_chat_message").use {
+                it.moveToFirst()
+                assertEquals("Wiadomość", it.getString(0))
+            }
         } finally {
             database.close()
         }

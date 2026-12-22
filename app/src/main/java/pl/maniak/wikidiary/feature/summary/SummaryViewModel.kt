@@ -74,11 +74,17 @@ class SummaryViewModel(
     fun generate() {
         val input = state.value.input.trim()
         if (state.value.busy || input.isBlank()) return
-        state.update { it.copy(busy = true, status = "Uruchamianie modelu…", error = null) }
+        state.update { it.copy(busy = true, status = "Uruchamianie modelu…", error = null, result = "", hasResult = false) }
         viewModelScope.launch {
             try {
-                val summary = model.summarize(input) { part, total ->
+                val fragments = model.summarize(input) { part, total ->
                     state.update { it.copy(status = "Podsumowywanie: $part / $total") }
+                }
+                if (fragments.isEmpty() || fragments.any { it.isBlank() || !input.contains(it) }) {
+                    throw IOException("Nie udało się potwierdzić fragmentów w tekście źródłowym.")
+                }
+                val summary = fragments.joinToString("\n", prefix = "**Podsumowanie**\n") {
+                    "      * ${it.replaceFirst(Regex("^#{1,6}\\s+"), "")}"
                 }
                 state.update { it.copy(result = summary, hasResult = true, busy = false, status = null) }
             } catch (e: CancellationException) {

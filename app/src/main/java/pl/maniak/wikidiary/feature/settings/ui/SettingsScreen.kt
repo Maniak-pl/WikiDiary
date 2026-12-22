@@ -39,13 +39,13 @@ import pl.maniak.wikidiary.feature.export.domain.WikiPageUrl
 import pl.maniak.wikidiary.feature.backup.BackupSettings
 
 @Composable
-fun SettingsRoute(viewModel: SettingsViewModel = koinViewModel()) {
+fun SettingsRoute(onAiSettings: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsState()
-    SettingsScreen(state = state, onIntent = viewModel::onIntent, backupContent = { BackupSettings() })
+    SettingsScreen(state = state, onIntent = viewModel::onIntent, onAiSettings = onAiSettings, backupContent = { BackupSettings() })
 }
 
 @Composable
-fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, backupContent: @Composable () -> Unit = {}) {
+fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, onAiSettings: () -> Unit = {}, backupContent: @Composable () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -63,6 +63,11 @@ fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, b
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         SectionHeader("Brickset")
         BricksetApiKeyItem(state.bricksetApiKey) { onIntent(SettingsIntent.SaveBricksetApiKey(it)) }
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+        SectionHeader("AI")
+        TextButton(onClick = onAiSettings, modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text("Model i reguły AI")
+        }
         HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
         backupContent()
     }

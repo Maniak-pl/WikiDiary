@@ -67,7 +67,8 @@ fun WikiApp(selectedDate: SelectedDateStore = koinInject()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     val current = destination.topLevelDestination()
-    val onSettings = destination?.hasRoute(AppRoute.Settings::class) == true
+    val onAiSettings = destination?.hasRoute(AppRoute.AiSettings::class) == true
+    val onSettings = onAiSettings || destination?.hasRoute(AppRoute.Settings::class) == true
     var sheet by rememberSaveable(stateSaver = AppSheet.Saver) { mutableStateOf<AppSheet>(AppSheet.None) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -82,7 +83,7 @@ fun WikiApp(selectedDate: SelectedDateStore = koinInject()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (onSettings) "Ustawienia" else (current ?: TopLevelDestination.DIARY).title) },
+                title = { Text(if (onAiSettings) "Ustawienia AI" else if (onSettings) "Ustawienia" else (current ?: TopLevelDestination.DIARY).title) },
                 navigationIcon = {
                     if (onSettings) {
                         IconButton(onClick = { navController.popBackStack() }) {
@@ -136,6 +137,8 @@ fun WikiApp(selectedDate: SelectedDateStore = koinInject()) {
                     DiaryNavigation.Summary -> sheet = AppSheet.Summary
                 }
             },
+            onAiSettings = { navController.navigate(AppRoute.AiSettings) { launchSingleTop = true } },
+            onPickDate = { showDatePicker = true },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)

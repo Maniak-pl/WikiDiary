@@ -205,9 +205,19 @@ Autoryzacja wymaga urządzenia z usługami Google Play.
   numer zestawu i zapytanie są wysyłane do Brickset; aplikacja nie modyfikuje kolekcji na stronie.
 - **Podsumowanie offline (eksperymentalne)** - `/podsumuj` otwiera panel, w którym można pobrać model
   Qwen2.5 1.5B (około 1,6 GB) i wkleić tekst. Pobieranie wymaga internetu;
-  generowanie odbywa się lokalnie i nie wysyła tekstu. Długie teksty są dzielone
-  na fragmenty, a wynik można poprawić, przypisać do tagu i zapisać jako notatkę.
-  Model może zmieniać lub pomijać fakty, dlatego sprawdź wynik przed zapisem.
+  generowanie odbywa się lokalnie i nie wysyła tekstu. Model wybiera fragmenty
+  źródła, a aplikacja układa je w punkty. Przed zapisem można poprawić wynik,
+  wybrać tag i datę. Model może pominąć ważne informacje lub ich kontekst,
+  dlatego porównaj wynik z oryginałem przed zapisem.
+- **Czat AI (eksperymentalny)** - zakładka AI pozwala wkleić tekst, poprosić
+  o notatkę i doprecyzować odpowiedź. Przycisk przy odpowiedzi otwiera edycję
+  oraz wybór tagu i daty; każdy zapis tworzy nową notatkę. Rozmowa pozostaje
+  na urządzeniu do jej usunięcia i nie wchodzi do kopii Google.
+  Model i dodatkowe reguły można ustawić w Ustawieniach AI. Reguły są przekazywane
+  z każdą wiadomością, ale model może ich nie przestrzegać i zmieniać fakty.
+  Długość rozmowy i reguł jest ograniczona możliwościami modelu. Po przekroczeniu
+  limitu usuń ostatnią wiadomość, rozpocznij nową rozmowę lub skróć reguły.
+  Pobranie modelu wymaga internetu, rozmowa jest przetwarzana lokalnie.
 - **Notatki Filmweb** - komenda `/film <tytuł>` otwiera natywne wyszukiwanie w
   dolnym panelu aplikacji i od razu wyszukuje podany tytuł. Wyniki są pokazywane jako przewijana lista
   maksymalnie 10 filmów i seriali z okładką, tytułem oraz rokiem. Po wybraniu

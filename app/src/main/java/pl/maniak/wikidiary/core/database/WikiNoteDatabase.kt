@@ -33,6 +33,8 @@ import pl.maniak.wikidiary.feature.expenses.data.ExpenseDao
 import pl.maniak.wikidiary.feature.expenses.data.ExpenseEntity
 import pl.maniak.wikidiary.feature.books.data.BookNoteDao
 import pl.maniak.wikidiary.feature.books.data.BookNoteEntity
+import pl.maniak.wikidiary.feature.aichat.ChatMessage
+import pl.maniak.wikidiary.feature.aichat.ChatMessageDao
 
 @Database(
     entities = [
@@ -48,9 +50,10 @@ import pl.maniak.wikidiary.feature.books.data.BookNoteEntity
         PersonEntity::class,
         NotePersonEntity::class,
         ExpenseEntity::class,
-        BookNoteEntity::class
+        BookNoteEntity::class,
+        ChatMessage::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -70,6 +73,7 @@ abstract class WikiNoteDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
     abstract fun bookNoteDao(): BookNoteDao
     abstract fun backupDao(): pl.maniak.wikidiary.feature.backup.BackupDao
+    abstract fun chatMessageDao(): ChatMessageDao
 
     companion object {
         private var INSTANCE: WikiNoteDatabase? = null
@@ -249,6 +253,16 @@ abstract class WikiNoteDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `ai_chat_message` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`isUser` INTEGER NOT NULL, `text` TEXT NOT NULL)"
+                )
+            }
+        }
+
         fun getDatabase(context: Context): WikiNoteDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = databaseBuilder(
@@ -263,7 +277,8 @@ abstract class WikiNoteDatabase : RoomDatabase() {
                         MIGRATION_4_5,
                         MIGRATION_5_6,
                         MIGRATION_6_7,
-                        MIGRATION_7_8
+                        MIGRATION_7_8,
+                        MIGRATION_8_9
                     )
                     .addCallback(DatabaseCallback())
                     .build()

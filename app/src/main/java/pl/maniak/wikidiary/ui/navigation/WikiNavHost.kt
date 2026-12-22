@@ -19,11 +19,15 @@ import pl.maniak.wikidiary.feature.export.ui.ExportRoute
 import pl.maniak.wikidiary.feature.routines.ui.RoutinesRoute
 import pl.maniak.wikidiary.feature.settings.ui.SettingsRoute
 import pl.maniak.wikidiary.feature.todo.ui.TodoRoute
+import pl.maniak.wikidiary.feature.aichat.AiChatRoute
+import pl.maniak.wikidiary.feature.aichat.AiSettingsRoute
 
 @Composable
 fun WikiNavHost(
     navController: NavHostController,
     onDiaryNavigate: (DiaryNavigation) -> Unit,
+    onAiSettings: () -> Unit,
+    onPickDate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -38,7 +42,9 @@ fun WikiNavHost(
         composable<AppRoute.Routines> { RoutinesRoute() }
         composable<AppRoute.Notes> { NotesListRoute() }
         composable<AppRoute.Export> { ExportRoute() }
-        composable<AppRoute.Settings> { SettingsRoute() }
+        composable<AppRoute.AiChat> { AiChatRoute(onSettings = onAiSettings, onPickDate = onPickDate) }
+        composable<AppRoute.Settings> { SettingsRoute(onAiSettings = onAiSettings) }
+        composable<AppRoute.AiSettings> { AiSettingsRoute() }
     }
 }
 

@@ -57,7 +57,7 @@ fun SummaryRoute(onPickDate: () -> Unit, onClose: () -> Unit, viewModel: Summary
         }
         if (state.hasResult) {
             item {
-                Text("Sprawdź i popraw wynik przed zapisaniem. Model może zmienić lub pominąć fakty.")
+                Text("Porównaj wynik z tekstem powyżej. Model może pominąć ważne informacje lub ich kontekst.")
                 OutlinedTextField(
                     value = state.result, onValueChange = viewModel::result, label = { Text("Notatka") },
                     modifier = Modifier.fillMaxWidth(), minLines = 3, maxLines = 8, enabled = !state.busy,

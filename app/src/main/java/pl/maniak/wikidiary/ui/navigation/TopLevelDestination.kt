@@ -7,10 +7,12 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.serialization.Serializable
 
@@ -21,7 +23,9 @@ sealed interface AppRoute {
     @Serializable data object Routines : AppRoute
     @Serializable data object Notes : AppRoute
     @Serializable data object Export : AppRoute
+    @Serializable data object AiChat : AppRoute
     @Serializable data object Settings : AppRoute
+    @Serializable data object AiSettings : AppRoute
 }
 
 enum class TopLevelDestination(
@@ -36,4 +40,5 @@ enum class TopLevelDestination(
     ROUTINES(AppRoute.Routines, "Rutyny", "Rutyny dzienne", Icons.Filled.Refresh, Icons.Outlined.Refresh),
     NOTES(AppRoute.Notes, "Notatki", "Notatki", Icons.AutoMirrored.Filled.List, Icons.AutoMirrored.Outlined.List),
     EXPORT(AppRoute.Export, "Eksport", "Eksport do Wiki", Icons.Filled.Share, Icons.Outlined.Share),
+    AI(AppRoute.AiChat, "AI", "Czat AI", Icons.Filled.Person, Icons.Outlined.Person),
 }
